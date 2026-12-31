@@ -9,7 +9,7 @@ function scriptPath(context) {
     .getConfiguration("pythondown")
     .get("scriptPath");
   if (configured) return configured;
-  return path.join(context.extensionPath, "..", "pythondown.py");
+  return path.join(context.extensionPath, "pythondown.py");
 }
 
 function render(context, document) {
