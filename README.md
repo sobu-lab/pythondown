@@ -2,7 +2,7 @@
 
 Markdownの本文はそのままに、関数部分だけPython風の構文で書ける文書変換ツールです。
 
-実行環境なしで変換できます。実行用ブロックは許可リスト方式の解釈器で処理し、`eval`/`exec` は使いません。
+実行環境なしで変換できます。実行用ブロックは許可リスト方式の解釈器で処理し、`eval`/`exec` は使いません。Pythonの標準ライブラリだけで動きます。
 
 > Markdown with safe Python-syntax blocks. Tables and charts from CSV,
 > without a Python execution environment.
@@ -38,6 +38,23 @@ chart(monthly, x="month", y="sales")
 python3 pythondown.py examples/demo.md demo.html
 ```
 
+## VS Code拡張
+
+プレビュー表示（保存で更新）とHTML書き出しができます。
+変換はパソコンに入っているPythonを実行します。
+
+`.vsix` は [Releases](https://github.com/sobu-lab/pythondown/releases) から
+ダウンロードして、VS Codeの「VSIXからインストール」で入れられます。
+ソースは `vscode` フォルダにあります。
+
+## Markdown対応
+
+見出し、段落、リスト（番号付き・入れ子・チェックリスト）、太文字、斜体、
+打ち消し線、インラインコード、リンク、画像、引用、水平線、表、脚注、
+コードブロック。見た目はGitHub風です。
+
+コードの色付けは未対応です。
+
 ## 実行用ブロックで使えるもの
 
 変数、計算、比較、`if`、`for`、関数定義、f文字列、リスト、辞書。
@@ -49,9 +66,13 @@ python3 pythondown.py examples/demo.md demo.html
 
 `import` や、許可リストにない操作は拒否されます。
 
-## 状態
+## デモの自動生成
 
-試作版です。Markdown対応は一部のみ（見出し、段落、リスト、太文字、
-インラインコード、リンク、コードブロック）。
+`examples/demo.md`、`examples/sales.csv`、`pythondown.py` が変わると、
+GitHub Actionsが `docs/index.html` を自動生成します。
+
+## ライセンス
+
+MIT
 
 作者: sobu-lab
