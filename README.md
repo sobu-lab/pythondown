@@ -1,21 +1,25 @@
 # Pythondown
 
-Markdown with safe Python-syntax blocks. No Python execution environment is
-needed to render a document: executable blocks are interpreted with an
-allowlist AST interpreter, never with `eval`/`exec`.
+Markdownの本文はそのままに、関数部分だけPython風の構文で書ける文書変換ツールです。
 
-## Idea
+実行環境なしで変換できます。実行用ブロックは許可リスト方式の解釈器で処理し、`eval`/`exec` は使いません。
 
-- Body text is ordinary Markdown.
-- Display code uses an ordinary code block: ` ```python `
-- Executable code uses braces: ` ```{python} `
-- CSV files can be read and shown as tables and charts, pandas-style,
-  without pandas.
+> Markdown with safe Python-syntax blocks. Tables and charts from CSV,
+> without a Python execution environment.
 
-## Example
+デモ: https://sobu-lab.github.io/pythondown/
+
+## 考え方
+
+- 本文は普通のMarkdown
+- コード表示は普通のコードブロック: ` ```python `
+- 実行用は波括弧付き: ` ```{python} `
+- CSVを読み込んで、pandas風に表やグラフを表示できる（pandas自体は不要）
+
+## 例
 
 ````markdown
-# Sales report
+# 売上レポート
 
 ```{python}
 data = read_csv("sales.csv")
@@ -28,27 +32,26 @@ chart(monthly, x="month", y="sales")
 ```
 ````
 
-## Usage
+## 使い方
 
 ```sh
 python3 pythondown.py examples/demo.md demo.html
 ```
 
-## Supported in executable blocks
+## 実行用ブロックで使えるもの
 
-Variables, arithmetic, comparisons, `if`, `for`, function definitions,
-f-strings, lists and dicts, plus builtins: `print`, `read_csv`, `table`,
-`chart`, `len`, `sum`, `min`, `max`, `sorted`, `range`, `round`, `str`,
-`int`, `float`.
+変数、計算、比較、`if`、`for`、関数定義、f文字列、リスト、辞書。
 
-Table methods: `head`, `select`, `sort_by`, `where`, `group_sum`.
+組み込み関数: `print`、`read_csv`、`table`、`chart`、`len`、`sum`、`min`、
+`max`、`sorted`、`range`、`round`、`str`、`int`、`float`
 
-Imports, attribute access outside table methods, and anything not on the
-allowlist are rejected.
+表のメソッド: `head`、`select`、`sort_by`、`where`、`group_sum`
 
-## Status
+`import` や、許可リストにない操作は拒否されます。
 
-Prototype. Markdown support is a subset (headings, paragraphs, lists,
-bold, inline code, links, code blocks).
+## 状態
 
-Author: sobu-lab
+試作版です。Markdown対応は一部のみ（見出し、段落、リスト、太文字、
+インラインコード、リンク、コードブロック）。
+
+作者: sobu-lab
