@@ -279,9 +279,17 @@ class Interpreter:
 def inline(text: str) -> str:
     text = html.escape(text)
     text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img alt="\1" src="\2">', text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"~~([^~]+)~~", r"<del>\1</del>", text)
+    text = re.sub(r"(?<!\*)\*([^*\n]+)\*(?!\*)", r"<em>\1</em>", text)
     text = re.sub(r"\[([^\]]+)\]\((https?://[^)]+)\)", r'<a href="\2">\1</a>', text)
+    text = re.sub(r"\[\^([^\]]+)\]", r'<sup><a href="#fn-\1">[\1]</a></sup>', text)
     return text
+
+
+def _cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
 def markdown_to_html(source: str, base_dir: Path) -> str:
@@ -317,10 +325,55 @@ def markdown_to_html(source: str, base_dir: Path) -> str:
             out.append(f"<h{level}>{inline(heading.group(2))}</h{level}>")
             i += 1
             continue
+        if re.match(r"^\s*(-{3,}|\*{3,}|_{3,})\s*$", line):
+            out.append("<hr>")
+            i += 1
+            continue
+        if line.lstrip().startswith("> "):
+            quoted = []
+            while i < len(lines) and lines[i].lstrip().startswith(">"):
+                quoted.append(lines[i].lstrip()[1:].strip())
+                i += 1
+            out.append(f"<blockquote><p>{inline(' '.join(quoted))}</p></blockquote>")
+            continue
+        footnote = re.match(r"^\[\^([^\]]+)\]:\s*(.*)$", line)
+        if footnote:
+            out.append(f'<p id="fn-{footnote.group(1)}" class="footnote">[{footnote.group(1)}] {inline(footnote.group(2))}</p>')
+            i += 1
+            continue
+        if "|" in line and i + 1 < len(lines) and re.match(r"^\s*\|?[\s:|-]+\|?\s*$", lines[i + 1]) and "-" in lines[i + 1]:
+            header = _cells(line)
+            i += 2
+            rows = []
+            while i < len(lines) and "|" in lines[i] and lines[i].strip():
+                rows.append(_cells(lines[i]))
+                i += 1
+            head = "".join(f"<th>{inline(c)}</th>" for c in header)
+            body_rows = "".join(
+                "<tr>" + "".join(f"<td>{inline(c)}</td>" for c in row) + "</tr>" for row in rows
+            )
+            out.append(f"<table><thead><tr>{head}</tr></thead><tbody>{body_rows}</tbody></table>")
+            continue
+        if re.match(r"^\s*\d+\.\s+", line):
+            items = []
+            while i < len(lines) and re.match(r"^\s*\d+\.\s+", lines[i]):
+                items.append(f"<li>{inline(re.sub(r'^\\s*\\d+\\.\\s+', '', lines[i]))}</li>")
+                i += 1
+            out.append("<ol>" + "".join(items) + "</ol>")
+            continue
         if line.lstrip().startswith(("- ", "* ")):
             items = []
             while i < len(lines) and lines[i].lstrip().startswith(("- ", "* ")):
-                items.append(f"<li>{inline(lines[i].lstrip()[2:])}</li>")
+                indent = len(lines[i]) - len(lines[i].lstrip())
+                text = lines[i].lstrip()[2:]
+                task = re.match(r"^\[( |x|X)\]\s+(.*)$", text)
+                if task:
+                    checked = " checked" if task.group(1).lower() == "x" else ""
+                    items.append(f'<li class="task"><input type="checkbox" disabled{checked}> {inline(task.group(2))}</li>')
+                elif indent >= 2:
+                    items.append(f'<li class="nested">{inline(text)}</li>')
+                else:
+                    items.append(f"<li>{inline(text)}</li>")
                 i += 1
             out.append("<ul>" + "".join(items) + "</ul>")
             continue
@@ -352,9 +405,20 @@ def render(source: str, base_dir: Path) -> str:
         "<!DOCTYPE html>\n<html lang=\"ja\"><head><meta charset=\"utf-8\">"
         "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">"
         "<title>Pythondown</title><style>"
-        "body{font-family:sans-serif;max-width:760px;margin:2em auto;padding:0 1em;line-height:1.7}"
-        "table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.3em .6em}"
-        "pre{background:#f4f4f4;padding:1em;overflow:auto}</style></head>"
+        "body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;"
+        "max-width:860px;margin:2em auto;padding:0 1em;line-height:1.6;color:#1f2328;font-size:16px}"
+        "h1,h2{border-bottom:1px solid #d1d9e0;padding-bottom:.3em}"
+        "a{color:#0969da;text-decoration:none}a:hover{text-decoration:underline}"
+        "code{background:rgba(129,139,152,.12);padding:.2em .4em;border-radius:6px;font-size:85%}"
+        "pre{background:#f6f8fa;padding:16px;overflow:auto;border-radius:6px}"
+        "pre code{background:none;padding:0}"
+        "blockquote{border-left:.25em solid #d1d9e0;color:#59636e;margin:0;padding:0 1em}"
+        "hr{border:none;border-top:1px solid #d1d9e0;margin:24px 0}"
+        "table{border-collapse:collapse;display:block;overflow:auto}"
+        "th,td{border:1px solid #d1d9e0;padding:6px 13px}"
+        "tr:nth-child(even){background:#f6f8fa}"
+        "img{max-width:100%}.nested{margin-left:2em}.task{list-style:none;margin-left:-1.2em}"
+        ".footnote{font-size:85%;color:#59636e}</style></head>"
         f"<body>\n{body}\n</body></html>\n"
     )
 
