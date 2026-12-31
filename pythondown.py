@@ -155,6 +155,7 @@ class Interpreter:
             return Table(list(csv.DictReader(f)))
 
     def run(self, source: str) -> str:
+        self.output = []
         tree = ast.parse(source)
         for node in tree.body:
             self.exec_stmt(node, self.env)
@@ -337,9 +338,12 @@ def markdown_to_html(source: str, base_dir: Path) -> str:
 
 
 def markdown_to_html_fragment(text: str) -> str:
-    if text.lstrip().startswith("<"):
-        return text
-    return "\n".join(f"<p>{inline(p)}</p>" for p in text.split("\n\n") if p.strip())
+    parts = []
+    for p in text.split("\n\n"):
+        if not p.strip():
+            continue
+        parts.append(p if p.lstrip().startswith("<") else f"<p>{inline(p)}</p>")
+    return "\n".join(parts)
 
 
 def render(source: str, base_dir: Path) -> str:
