@@ -1,18 +1,39 @@
-# 売上レポート
+# Pythondown デモ
 
-CSVを読み込んで、表とグラフを表示します。
+Markdownの本文はそのままに、関数部分だけPython風の構文で書けます。
+このページは `examples/demo.md` からプログラムで生成されています。
 
-```{python}
-data = read_csv("sales.csv")
-monthly = data.group_sum("month", "sales")
-table(monthly)
+## Markdownの表現
+
+段落の中に **太文字**、`インラインコード`、[リンク](https://github.com/sobu-lab/pythondown) を書けます。
+
+- リスト項目1
+- リスト項目2
+- リスト項目3
+
+### 見出し3
+
+#### 見出し4
+
+表示用のコードブロックは実行されません。
+
+```python
+print("this is only displayed")
 ```
 
+## 計算と関数
+
 ```{python}
-chart(monthly, x="month", y="sales")
+def greet(name):
+    return f"hello {name}"
+
+print(greet("world"))
+print(1 + 2 * 3)
 ```
 
-偶数だけ表示する例です。
+## 繰り返しと条件分岐
+
+偶数だけ表示します。
 
 ```{python}
 for n in range(1, 9):
@@ -20,8 +41,51 @@ for n in range(1, 9):
         print(f"**{n}** is even")
 ```
 
-表示用のコードブロックは実行されません。
+## リストと辞書
 
-```python
-print("this is only displayed")
+```{python}
+x = [3, 1, 2]
+d = {"a": 10}
+total = 0
+for n in sorted(x):
+    if n > 1:
+        total = total + n
+print(f"total={total} len={len(x)} sum={sum(x)} min={min(x)} max={max(x)}")
+print(f"round={round(1.234, 2)} str={str(1)} int={int('2')} float={float('1.5')} dict={d['a']}")
+```
+
+## CSVから表
+
+CSVを読み込んで、月ごとに集計して表にします。
+
+```{python}
+data = read_csv("sales.csv")
+monthly = data.group_sum("month", "sales")
+table(monthly)
+```
+
+## CSVからグラフ（棒）
+
+```{python}
+chart(monthly, x="month", y="sales")
+```
+
+## CSVからグラフ（折れ線）
+
+```{python}
+chart(monthly, x="month", y="sales", kind="line")
+```
+
+## 表の操作
+
+先頭2件、列の選択、並び替えです。
+
+```{python}
+table(data.head(2).select("month", "sales").sort_by("sales", reverse=True))
+```
+
+地域で絞り込んで集計します。
+
+```{python}
+table(data.where("region", "east").group_sum("region", "sales"))
 ```
