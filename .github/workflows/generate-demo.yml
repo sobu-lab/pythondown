@@ -3,6 +3,10 @@ name: Generate demo
 on:
   push:
     branches: [main]
+    paths:
+      - "examples/demo.md"
+      - "examples/sales.csv"
+      - "pythondown.py"
   workflow_dispatch:
 
 permissions:
