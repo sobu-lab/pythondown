@@ -1,14 +1,36 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pythondown</title><style>body{font-family:sans-serif;max-width:760px;margin:2em auto;padding:0 1em;line-height:1.7}table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.3em .6em}pre{background:#f4f4f4;padding:1em;overflow:auto}</style></head><body>
-<h1>売上レポート</h1>
-<p>CSVを読み込んで、表とグラフを表示します。</p>
-<table><thead><tr><th>month</th><th>sales</th></tr></thead><tbody><tr><td>2026-10</td><td>200</td></tr><tr><td>2026-11</td><td>245</td></tr><tr><td>2026-12</td><td>290</td></tr></tbody></table>
-<svg viewBox="0 0 640 320" role="img" style="max-width:100%"><line x1="40" y1="280" x2="600" y2="280" stroke="#888"/><rect x="44.0" y="114.48275862068965" width="178.66666666666666" height="165.51724137931035" fill="#4a7"/><rect x="230.66666666666666" y="77.24137931034483" width="178.66666666666666" height="202.75862068965517" fill="#4a7"/><rect x="417.3333333333333" y="40.0" width="178.66666666666666" height="240.0" fill="#4a7"/><text x="133.33333333333331" y="296" text-anchor="middle" font-size="11">2026-10</text><text x="320.0" y="296" text-anchor="middle" font-size="11">2026-11</text><text x="506.66666666666663" y="296" text-anchor="middle" font-size="11">2026-12</text></svg>
-<p>偶数だけ表示する例です。</p>
+<h1>Pythondown デモ</h1>
+<p>Markdownの本文はそのままに、関数部分だけPython風の構文で書けます。 このページは <code>examples/demo.md</code> からプログラムで生成されています。</p>
+<h2>Markdownの表現</h2>
+<p>段落の中に <strong>太文字</strong>、<code>インラインコード</code>、<a href="https://github.com/sobu-lab/pythondown">リンク</a> を書けます。</p>
+<ul><li>リスト項目1</li><li>リスト項目2</li><li>リスト項目3</li></ul>
+<h3>見出し3</h3>
+<h4>見出し4</h4>
+<p>表示用のコードブロックは実行されません。</p>
+<pre><code>print(&quot;this is only displayed&quot;)</code></pre>
+<h2>計算と関数</h2>
+<p>hello world</p>
+<p>7</p>
+<h2>繰り返しと条件分岐</h2>
+<p>偶数だけ表示します。</p>
 <p><strong>2</strong> is even</p>
 <p><strong>4</strong> is even</p>
 <p><strong>6</strong> is even</p>
 <p><strong>8</strong> is even</p>
-<p>表示用のコードブロックは実行されません。</p>
-<pre><code>print(&quot;this is only displayed&quot;)</code></pre>
+<h2>リストと辞書</h2>
+<p>total=5 len=3 sum=6 min=1 max=3</p>
+<p>round=1.23 str=1 int=2 float=1.5 dict=10</p>
+<h2>CSVから表</h2>
+<p>CSVを読み込んで、月ごとに集計して表にします。</p>
+<table><thead><tr><th>month</th><th>sales</th></tr></thead><tbody><tr><td>2026-10</td><td>200</td></tr><tr><td>2026-11</td><td>245</td></tr><tr><td>2026-12</td><td>290</td></tr></tbody></table>
+<h2>CSVからグラフ（棒）</h2>
+<svg viewBox="0 0 640 320" role="img" style="max-width:100%"><line x1="40" y1="280" x2="600" y2="280" stroke="#888"/><rect x="44.0" y="114.48275862068965" width="178.66666666666666" height="165.51724137931035" fill="#4a7"/><rect x="230.66666666666666" y="77.24137931034483" width="178.66666666666666" height="202.75862068965517" fill="#4a7"/><rect x="417.3333333333333" y="40.0" width="178.66666666666666" height="240.0" fill="#4a7"/><text x="133.33333333333331" y="296" text-anchor="middle" font-size="11">2026-10</text><text x="320.0" y="296" text-anchor="middle" font-size="11">2026-11</text><text x="506.66666666666663" y="296" text-anchor="middle" font-size="11">2026-12</text></svg>
+<h2>CSVからグラフ（折れ線）</h2>
+<svg viewBox="0 0 640 320" role="img" style="max-width:100%"><line x1="40" y1="280" x2="600" y2="280" stroke="#888"/><polyline points="133.33333333333331,114.48275862068965 320.0,77.24137931034483 506.66666666666663,40.0" fill="none" stroke="#4a7" stroke-width="2"/><text x="133.33333333333331" y="296" text-anchor="middle" font-size="11">2026-10</text><text x="320.0" y="296" text-anchor="middle" font-size="11">2026-11</text><text x="506.66666666666663" y="296" text-anchor="middle" font-size="11">2026-12</text></svg>
+<h2>表の操作</h2>
+<p>先頭2件、列の選択、並び替えです。</p>
+<table><thead><tr><th>month</th><th>sales</th></tr></thead><tbody><tr><td>2026-10</td><td>120</td></tr><tr><td>2026-10</td><td>80</td></tr></tbody></table>
+<p>地域で絞り込んで集計します。</p>
+<table><thead><tr><th>region</th><th>sales</th></tr></thead><tbody><tr><td>east</td><td>450</td></tr></tbody></table>
 </body></html>
