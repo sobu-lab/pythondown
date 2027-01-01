@@ -288,6 +288,46 @@ def inline(text: str) -> str:
     return text
 
 
+KEYWORDS = {
+    "python": {"and","as","assert","async","await","break","class","continue","def","del","elif","else","except","finally","for","from","global","if","import","in","is","lambda","nonlocal","not","or","pass","raise","return","try","while","with","yield","True","False","None"},
+    "rust": {"as","async","await","break","const","continue","crate","dyn","else","enum","extern","false","fn","for","if","impl","in","let","loop","match","mod","move","mut","pub","ref","return","self","Self","static","struct","super","trait","true","type","unsafe","use","where","while"},
+    "javascript": {"async","await","break","case","catch","class","const","continue","default","delete","do","else","export","extends","finally","for","from","function","if","import","in","instanceof","let","new","of","return","switch","this","throw","try","typeof","var","while","true","false","null","undefined"},
+}
+KEYWORDS["typescript"] = KEYWORDS["javascript"] | {"interface", "type"}
+KEYWORDS["py"] = KEYWORDS["python"]
+KEYWORDS["rs"] = KEYWORDS["rust"]
+KEYWORDS["js"] = KEYWORDS["javascript"]
+KEYWORDS["ts"] = KEYWORDS["typescript"]
+COMMENT_MARK = {"python": "#", "py": "#", "rust": "//", "rs": "//",
+                "javascript": "//", "js": "//", "typescript": "//", "ts": "//"}
+
+
+def highlight(code: str, lang: str) -> str:
+    keywords = KEYWORDS.get(lang)
+    if not keywords:
+        return html.escape(code)
+    mark = re.escape(COMMENT_MARK[lang])
+    pattern = re.compile(
+        r"(?P<comment>" + mark + r".*)"
+        r"|(?P<string>[fFrRbBuU]{0,2}(?:\"\"\"[\s\S]*?\"\"\"|'''[\s\S]*?'''|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'))"
+        r"|(?P<number>\b\d[\d_]*(?:\.\d+)?\b)"
+        r"|(?P<word>[A-Za-z_]\w*)"
+    )
+    out, pos = [], 0
+    for m in pattern.finditer(code):
+        out.append(html.escape(code[pos:m.start()]))
+        text, kind = m.group(), m.lastgroup
+        if kind == "word" and text not in keywords:
+            kind = "func" if code[m.end():m.end() + 1] == "(" else None
+        if kind:
+            out.append(f'<span class="hl-{kind}">{html.escape(text)}</span>')
+        else:
+            out.append(html.escape(text))
+        pos = m.end()
+    out.append(html.escape(code[pos:]))
+    return "".join(out)
+
+
 def _cells(line: str) -> list[str]:
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
@@ -314,7 +354,7 @@ def markdown_to_html(source: str, base_dir: Path) -> str:
                 if result:
                     out.append(markdown_to_html_fragment(result))
             else:
-                out.append(f"<pre><code>{html.escape(code)}</code></pre>")
+                out.append(f'<pre><code class="language-{kind}">{highlight(code, kind)}</code></pre>')
             continue
         if not line.strip():
             i += 1
@@ -418,7 +458,9 @@ def render(source: str, base_dir: Path) -> str:
         "th,td{border:1px solid #d1d9e0;padding:6px 13px}"
         "tr:nth-child(even){background:#f6f8fa}"
         "img{max-width:100%}.nested{margin-left:2em}.task{list-style:none;margin-left:-1.2em}"
-        ".footnote{font-size:85%;color:#59636e}</style></head>"
+        ".footnote{font-size:85%;color:#59636e}"
+        ".hl-word{color:#cf222e}.hl-string{color:#0a3069}.hl-number{color:#0550ae}"
+        ".hl-comment{color:#59636e;font-style:italic}.hl-func{color:#8250df}</style></head>"
         f"<body>\n{body}\n</body></html>\n"
     )
 

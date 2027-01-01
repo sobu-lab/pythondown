@@ -53,7 +53,7 @@ python3 pythondown.py examples/demo.md demo.html
 打ち消し線、インラインコード、リンク、画像、引用、水平線、表、脚注、
 コードブロック。見た目はGitHub風です。
 
-コードの色付けは未対応です。
+コードの色付けはPython・Rust・JavaScript・TypeScriptに対応しています。
 
 ## 実行用ブロックで使えるもの
 

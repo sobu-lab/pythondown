@@ -13,7 +13,7 @@ def test_executable_block(tmp_path=None):
 
 def test_display_block_not_executed():
     html = render("```python\nprint(1 + 2)\n```\n", Path("."))
-    assert "print(1 + 2)" in html
+    assert "print" in html and "hl-number" in html
     assert "<p>3</p>" not in html
 
 
