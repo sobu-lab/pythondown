@@ -15,8 +15,17 @@
 <ol><li>1. 番号付き1</li><li>2. 番号付き2</li></ol>
 <ul><li>親項目</li><li class="nested">入れ子項目</li><li class="task"><input type="checkbox" disabled checked> 完了したタスク</li><li class="task"><input type="checkbox" disabled> 未完了のタスク</li></ul>
 <p><img alt="代替テキスト" src="https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png"></p>
-<p>表示用のコードブロックは実行されません。</p>
-<pre><code class="language-python"><span class="hl-func">print</span>(<span class="hl-string">&quot;this is only displayed&quot;</span>)</code></pre>
+<p>表示用のコードブロックは実行されません。Python・Rust・JavaScript・TypeScriptは色付けされます。</p>
+<pre><code class="language-python"><span class="hl-word">def</span> <span class="hl-func">greet</span>(name):  <span class="hl-comment"># あいさつ</span>
+    <span class="hl-word">return</span> <span class="hl-string">f&quot;hello {name}&quot;</span> * <span class="hl-number">1</span></code></pre>
+<pre><code class="language-rust"><span class="hl-word">fn</span> <span class="hl-func">greet</span>(name: &amp;str) -&gt; String {  <span class="hl-comment">// あいさつ</span>
+    format!(<span class="hl-string">&quot;hello {name}&quot;</span>)
+}</code></pre>
+<pre><code class="language-javascript"><span class="hl-word">function</span> <span class="hl-func">greet</span>(name) {  <span class="hl-comment">// あいさつ</span>
+  <span class="hl-word">return</span> <span class="hl-string">&quot;hello &quot;</span> + name;
+}</code></pre>
+<pre><code class="language-typescript"><span class="hl-word">interface</span> User { name: string }  <span class="hl-comment">// 型</span>
+<span class="hl-word">const</span> greet = (user: User): string =&gt; <span class="hl-string">&quot;hello &quot;</span> + user.name;</code></pre>
 <h2>計算と関数</h2>
 <p>hello world</p>
 <p>7</p>
