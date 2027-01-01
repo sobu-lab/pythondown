@@ -39,10 +39,28 @@ Markdownの本文はそのままに、関数部分だけPython風の構文で書
 
 ![代替テキスト](https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png)
 
-表示用のコードブロックは実行されません。
+表示用のコードブロックは実行されません。Python・Rust・JavaScript・TypeScriptは色付けされます。
 
 ```python
-print("this is only displayed")
+def greet(name):  # あいさつ
+    return f"hello {name}" * 1
+```
+
+```rust
+fn greet(name: &str) -> String {  // あいさつ
+    format!("hello {name}")
+}
+```
+
+```javascript
+function greet(name) {  // あいさつ
+  return "hello " + name;
+}
+```
+
+```typescript
+interface User { name: string }  // 型
+const greet = (user: User): string => "hello " + user.name;
 ```
 
 ## 計算と関数
