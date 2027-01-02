@@ -156,9 +156,23 @@ class Interpreter:
 
     def run(self, source: str) -> str:
         self.output = []
-        tree = ast.parse(source)
-        for node in tree.body:
-            self.exec_stmt(node, self.env)
+        try:
+            tree = ast.parse(source)
+        except SyntaxError as e:
+            raise PythondownError(f"syntax error (line {e.lineno}): {e.msg}") from None
+        try:
+            for node in tree.body:
+                self.exec_stmt(node, self.env)
+        except PythondownError:
+            raise
+        except ReturnSignal:
+            raise PythondownError("return outside function") from None
+        except RecursionError:
+            raise PythondownError("recursion too deep (function calling itself?)") from None
+        except (ArithmeticError, ValueError, TypeError, KeyError, IndexError, OSError) as e:
+            # Show one readable line instead of a Python traceback.
+            # The VS Code extension puts stderr into its error popup as-is.
+            raise PythondownError(str(e) or type(e).__name__) from None
         return "\n\n".join(self.output)
 
     def exec_stmt(self, node, env):
@@ -470,7 +484,11 @@ def main(argv: list[str]) -> int:
         print("usage: pythondown.py input.md output.html", file=sys.stderr)
         return 2
     src = Path(argv[1])
-    Path(argv[2]).write_text(render(src.read_text(encoding="utf-8"), src.parent), encoding="utf-8")
+    try:
+        Path(argv[2]).write_text(render(src.read_text(encoding="utf-8"), src.parent), encoding="utf-8")
+    except (PythondownError, OSError) as e:
+        print(f"pythondown: {e}", file=sys.stderr)
+        return 1
     return 0
 
 

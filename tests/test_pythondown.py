@@ -33,6 +33,25 @@ def test_csv_table_and_chart():
     assert "2026-12" in html
 
 
+def test_errors_are_clean():
+    # Mistakes in a block must surface as one readable PythondownError,
+    # not as a raw Python traceback (the VS Code extension shows stderr
+    # in its error popup as-is).
+    bad_blocks = [
+        "print(1 / 0)",                                  # ZeroDivisionError
+        "def broken(:",                                  # SyntaxError
+        "return 1",                                      # return outside function
+        "def f(n):\n    return f(n + 1)\nprint(f(0))",   # RecursionError
+        'data = read_csv("no-such-file.csv")',           # FileNotFoundError
+    ]
+    for code in bad_blocks:
+        try:
+            render(f"```{{python}}\n{code}\n```\n", Path("."))
+        except PythondownError:
+            continue
+        raise AssertionError(f"expected PythondownError for: {code!r}")
+
+
 def test_vscode_bundle_in_sync():
     # The VS Code extension ships its own copy of the converter.
     # Fail loudly if it drifts from the main one, so a stale .vsix
@@ -51,5 +70,6 @@ if __name__ == "__main__":
     test_display_block_not_executed()
     test_import_rejected()
     test_csv_table_and_chart()
+    test_errors_are_clean()
     test_vscode_bundle_in_sync()
-    print("5 tests passed")
+    print("6 tests passed")
